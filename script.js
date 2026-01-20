@@ -3,8 +3,10 @@ const resultsDiv = document.getElementById("results");
 const submitBtn = document.getElementById("submit-btn");
 const resetBtn = document.getElementById("reset-btn");
 const timerDiv = document.getElementById("timer");
+const progressFill = document.getElementById("progress-fill");
+const progressText = document.getElementById("progress-text");
 
-// ✅ Question bank with hints, images, videos
+/* Question Bank (same as yours) */
 const questionBank = [
   {
     question: "What is the correct HTML element for the largest heading?",
@@ -44,16 +46,16 @@ const questionBank = [
     video: null
   },
   {
-  question: "Attribute for alternate text for an image?",
-  choices: ["alt", "title", "src", "caption"],
-  correct: 0,
-  hint: "The alt attribute provides alternative text.",
-  image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/100px-PNG_transparency_demonstration_1.png",
-  video: null
-}
+    question: "Attribute for alternate text for an image?",
+    choices: ["alt", "title", "src", "caption"],
+    correct: 0,
+    hint: "The alt attribute provides alternative text.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/100px-PNG_transparency_demonstration_1.png",
+    video: null
+  }
 ];
 
-// ✅ Render quiz dynamically
+/* Render Quiz */
 function renderQuiz() {
   quizForm.innerHTML = "";
   questionBank.forEach((q, index) => {
@@ -64,20 +66,10 @@ function renderQuiz() {
     legend.textContent = `${index + 1}. ${q.question}`;
     fieldset.appendChild(legend);
 
-    // Add image if exists
     if (q.image) {
       const img = document.createElement("img");
       img.src = q.image;
-      img.alt = "Related visual";
       fieldset.appendChild(img);
-    }
-
-    // Add video if exists
-    if (q.video) {
-      const vid = document.createElement("video");
-      vid.src = q.video;
-      vid.controls = true;
-      fieldset.appendChild(vid);
     }
 
     q.choices.forEach((choice, i) => {
@@ -90,15 +82,20 @@ function renderQuiz() {
       input.value = i;
       input.required = true;
 
-      label.appendChild(input);
-      label.appendChild(document.createTextNode(` ${choice}`));
+      input.addEventListener("change", () => {
+        fieldset.querySelectorAll("label.choice").forEach(l => l.classList.remove("selected"));
+        label.classList.add("selected");
+        updateProgress();
+      });
 
-      // Add hint
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(" " + choice));
+
       if (q.hint) {
-        const hintSpan = document.createElement("span");
-        hintSpan.className = "hint";
-        hintSpan.textContent = ` (${q.hint})`;
-        label.appendChild(hintSpan);
+        const hint = document.createElement("span");
+        hint.className = "hint";
+        hint.textContent = q.hint;
+        label.appendChild(hint);
       }
 
       fieldset.appendChild(label);
@@ -106,16 +103,26 @@ function renderQuiz() {
 
     quizForm.appendChild(fieldset);
   });
+  updateProgress();
 }
 
-// ✅ Timer functionality
-let totalTime = 120; // seconds
+/* Progress */
+function updateProgress() {
+  const answered = quizForm.querySelectorAll("input[type=radio]:checked").length;
+  const total = questionBank.length;
+  progressText.textContent = `${answered} / ${total}`;
+  progressFill.style.width = (answered / total) * 100 + "%";
+  submitBtn.disabled = answered !== total;
+}
+
+/* Timer */
+let totalTime = 120;
 let timerInterval;
 function startTimer() {
-  timerDiv.textContent = `⏰ Time left: ${totalTime}s`;
+  timerDiv.textContent = `⏰ ${totalTime}s`;
   timerInterval = setInterval(() => {
     totalTime--;
-    timerDiv.textContent = `⏰ Time left: ${totalTime}s`;
+    timerDiv.textContent = `⏰ ${totalTime}s`;
     if (totalTime <= 0) {
       clearInterval(timerInterval);
       calculateScore();
@@ -125,39 +132,30 @@ function startTimer() {
   }, 1000);
 }
 
-// ✅ Calculate score and highlight answers
+/* Score */
 function calculateScore() {
-  clearInterval(timerInterval); // stop the timer
+  clearInterval(timerInterval);
   let score = 0;
-
   questionBank.forEach((q, index) => {
-    // Properly get the selected input
-    const selectedInput = quizForm.querySelector(`input[name="q${index}"]:checked`);
-    const selected = selectedInput ? parseInt(selectedInput.value) : null;
-
+    const selected = quizForm.querySelector(`input[name="q${index}"]:checked`);
+    const value = selected ? parseInt(selected.value) : null;
     const labels = quizForm.querySelectorAll(`fieldset[data-question-index="${index}"] label.choice`);
-
-    // Highlight correct/incorrect
     labels.forEach((label, i) => {
-      label.classList.remove("correct", "incorrect"); // reset first
+      label.classList.remove("correct", "incorrect");
       if (i === q.correct) label.classList.add("correct");
-      if (selected !== null && i === selected && i !== q.correct) label.classList.add("incorrect");
+      if (value !== null && i === value && i !== q.correct) label.classList.add("incorrect");
     });
-
-    if (selected === q.correct) score++;
+    if (value === q.correct) score++;
   });
-
-  resultsDiv.textContent = `You scored ${score} out of ${questionBank.length} questions correctly!`;
+  resultsDiv.textContent = `You scored ${score} out of ${questionBank.length}`;
 }
 
-
-// ✅ Disable quiz after submission
 function disableQuiz() {
-  quizForm.querySelectorAll("input").forEach(input => input.disabled = true);
+  quizForm.querySelectorAll("input").forEach(i => i.disabled = true);
 }
 
-// ✅ Event listeners
-submitBtn.addEventListener("click", (e) => {
+/* Events */
+submitBtn.addEventListener("click", e => {
   e.preventDefault();
   calculateScore();
   disableQuiz();
@@ -171,6 +169,6 @@ resetBtn.addEventListener("click", () => {
   startTimer();
 });
 
-// ✅ Initial render
+/* Init */
 renderQuiz();
 startTimer();

@@ -2,24 +2,37 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Interactive Quiz — Unified Mentor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>🧠 Interactive Quiz</h1>
-      <p class="description">Answer the multiple-choice questions below and click <strong>Submit</strong> to get your score.</p>
-      <div id="timer">⏰ Time left: 120s</div>
-    </header>
+  <div class="app-bg">
+    <div class="container">
 
-    <form id="quiz-form"></form>
+      <header class="quiz-header">
+        <div class="title-row">
+          <h1>🧠 Interactive Quiz</h1>
+          <div id="timer" class="timer">⏰ 120s</div>
+        </div>
+        <p class="description">Answer all questions and submit to see your score.</p>
 
-    <div class="controls">
-      <button id="submit-btn">Submit</button>
-      <button id="reset-btn" class="secondary">Restart</button>
-      <div id="results" aria-live="polite"></div>
+        <div class="progress-wrap">
+          <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <span id="progress-text">0 / 0</span>
+        </div>
+      </header>
+
+      <form id="quiz-form" class="quiz-card"></form>
+
+      <div class="controls">
+        <button id="submit-btn" class="primary" disabled>Submit Quiz</button>
+        <button id="reset-btn" class="secondary">Restart</button>
+        <div id="results" class="results"></div>
+      </div>
+
     </div>
   </div>
 
